@@ -1,0 +1,14 @@
+services:
+  api:
+    build: ./server
+    env_file:
+      - ./server/.env.docker
+    restart: unless-stopped
+
+  web:
+    build: ./client
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
