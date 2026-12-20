@@ -139,6 +139,11 @@ export default function ScholarshipDetail() {
               Apply (official link)
             </a>
           )}
+          {s.guidelinesUrl && /^https?:\/\//i.test(s.guidelinesUrl) && (
+            <a href={s.guidelinesUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+              Guidelines (PDF)
+            </a>
+          )}
           {s.savedStatus ? (
             <span className="status-controls">
               <select className="status-select" value={s.savedStatus} onChange={(ev) => setStatus(ev.target.value)}>

@@ -102,6 +102,12 @@ export default function ScholarshipCard({ scholarship, onStatusChange }) {
           </a>
         )}
 
+        {s.guidelinesUrl && /^https?:\/\//i.test(s.guidelinesUrl) && (
+          <a href={s.guidelinesUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+            Guidelines (PDF)
+          </a>
+        )}
+
         {onStatusChange &&
           (s.savedStatus ? (
             <span className="status-controls">

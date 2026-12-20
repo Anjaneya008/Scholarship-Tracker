@@ -94,6 +94,7 @@ export default function Sources() {
                   ? `Last checked: ${new Date(s.lastCheckedAt).toLocaleString('en-IN')}`
                   : 'Not checked yet'}
               </p>
+              {s.lastSummary && <p className="muted small">{s.lastSummary}</p>}
               {s.lastError && <p className="small error-text">Last error: {s.lastError}</p>}
               {isMine(s) && (
                 <button className="btn btn-danger btn-sm" onClick={() => handleDelete(s._id)}>
