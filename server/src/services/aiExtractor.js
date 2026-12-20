@@ -1,8 +1,8 @@
 const { groqChat } = require('./groqClient');
 const { normalizeKey, sleep } = require('../utils/helpers');
 
-const CHUNK_SIZE = 8000;
-const MAX_CHUNKS = 8;
+const CHUNK_SIZE = 6000;
+const MAX_CHUNKS = 10;
 
 const SYSTEM_PROMPT = `You extract scholarship information from text scraped from official web pages (government portals, foundations, college notice boards).
 Return ONLY valid JSON. No markdown, no explanation.
@@ -110,7 +110,7 @@ function mergeTwo(a, b) {
   return out;
 }
 
-// maxChunks: how many 8,000-character parts of the page to read
+// maxChunks: how many 6,000-character parts of the page to read
 async function extractScholarships(text, url, { maxChunks = MAX_CHUNKS } = {}) {
   const chunks = chunkText(text, maxChunks);
   const found = new Map();
@@ -122,7 +122,7 @@ async function extractScholarships(text, url, { maxChunks = MAX_CHUNKS } = {}) {
       const raw = await groqChat({
         json: true,
         temperature: 0,
-        maxTokens: 3000,
+        maxTokens: 2000,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: buildUserPrompt(chunks[i], url, i, chunks.length) },

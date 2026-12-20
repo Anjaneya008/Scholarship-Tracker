@@ -48,9 +48,13 @@ function startReminderScheduler() {
     console.error(`Invalid REMINDER_CRON: ${env.reminderCron}`);
     return;
   }
-  cron.schedule(env.reminderCron, () => {
-    runReminders().catch((err) => console.error('Reminder run failed:', err));
-  });
+  cron.schedule(
+    env.reminderCron,
+    () => {
+      runReminders().catch((err) => console.error('Reminder run failed:', err));
+    },
+    { timezone: env.timezone }
+  );
   console.log(`Reminder scheduler started (${env.reminderCron})`);
 }
 

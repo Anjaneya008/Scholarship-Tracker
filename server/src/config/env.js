@@ -11,6 +11,7 @@ module.exports = {
   port: process.env.PORT || 5000,
   mongoUri: process.env.MONGO_URI,
   jwtSecret: process.env.JWT_SECRET,
+  timezone: process.env.TZ || 'Asia/Kolkata',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   aiApiKey: process.env.AI_API_KEY || '',
   aiModel: process.env.AI_MODEL || 'llama-3.3-70b-versatile',

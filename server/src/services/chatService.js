@@ -119,6 +119,7 @@ ${top.map(describe).join('\n')}`;
     temperature: 0.3,
     maxTokens: 700,
     retryOn429: false,
+    throttle: false,
     messages: [
       { role: 'system', content: system },
       ...history,

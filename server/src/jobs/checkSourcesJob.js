@@ -14,8 +14,8 @@ const { normalizeKey, sleep } = require('../utils/helpers');
 
 let isRunning = false;
 
-const MAIN_PAGE_CHUNKS = 8;   // the list page is read in full
-const LINKED_PAGE_CHUNKS = 2; // linked guideline pages: the first ~16,000 characters are enough
+const MAIN_PAGE_CHUNKS = 10;  // the list page is read in full
+const LINKED_PAGE_CHUNKS = 3; // linked guideline pages: the first ~18,000 characters are enough
 
 const toArray = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 const toNumber = (v) => {
@@ -244,9 +244,13 @@ function startScheduler() {
     console.error(`Invalid CRON_SCHEDULE: ${env.cronSchedule}`);
     return;
   }
-  cron.schedule(env.cronSchedule, () => {
-    runCheck().catch((err) => console.error('Scheduled check failed:', err));
-  });
+  cron.schedule(
+    env.cronSchedule,
+    () => {
+      runCheck().catch((err) => console.error('Scheduled check failed:', err));
+    },
+    { timezone: env.timezone }
+  );
   console.log(`Scheduler started (${env.cronSchedule})`);
 }
 
