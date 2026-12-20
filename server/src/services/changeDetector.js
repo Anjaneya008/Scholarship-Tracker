@@ -1,25 +1,23 @@
 const crypto = require('crypto');
-const Snapshot = require('../models/Snapshot');
+const PageSnapshot = require('../models/PageSnapshot');
 
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
-// Compare new page text with the last saved version (does NOT save yet)
-async function detectChange(source, newText) {
+// Compare a page with the last version we processed (does NOT save yet)
+async function detectChange(source, url, newText) {
   const hash = sha(newText);
-  const prev = await Snapshot.findOne({ source: source._id });
+  const prev = await PageSnapshot.findOne({ source: source._id, url });
 
   if (!prev) return { changed: true, isFirstRun: true, hash };
-  if (prev.contentHash === hash) return { changed: false, isFirstRun: false, hash };
-  return { changed: true, isFirstRun: false, hash };
+  return { changed: prev.contentHash !== hash, isFirstRun: false, hash };
 }
 
-// Save the new version only after processing succeeded,
-// so a failed AI call is retried on the next run instead of being lost
-async function saveSnapshot(source, text, hash) {
-  await Snapshot.findOneAndUpdate(
-    { source: source._id },
-    { contentHash: hash, text },
-    { upsert: true, new: true }
+// Save only after processing succeeded, so a failed AI call is retried on the next run
+async function saveSnapshot(source, url, hash) {
+  await PageSnapshot.findOneAndUpdate(
+    { source: source._id, url },
+    { contentHash: hash },
+    { upsert: true, returnDocument: 'after' }
   );
 }
 

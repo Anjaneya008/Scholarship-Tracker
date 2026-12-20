@@ -1,5 +1,25 @@
 const norm = (v) => String(v || '').trim().toLowerCase();
 const present = (v) => norm(v) !== '';
+const keep = (list, test) => (list || []).filter((x) => norm(x) && test(norm(x)));
+
+// ---------- which list items are actually usable for matching ----------
+
+// "Merit" / "Welfare" describe the scheme type, not a student category
+const relevantCategories = (list) => keep(list, (x) => !/merit|welfare|need|based|means/.test(x));
+
+// Only real years of study ("2", "2nd year"), not things like "After Class XII"
+const relevantYears = (list) =>
+  keep(
+    list,
+    (x) =>
+      /^[1-5]$/.test(x) ||
+      /\b(1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth)\b/.test(x) ||
+      (/\byear\b/.test(x) && /\d/.test(x))
+  );
+
+const normState = (s) => norm(s).replace(/&/g, 'and').replace(/\s*\((ut|nct)\)/g, '');
+
+// ---------- matchers ----------
 
 function listMatches(list, value) {
   const items = (list || []).map(norm).filter(Boolean);
@@ -9,7 +29,45 @@ function listMatches(list, value) {
   return items.some((x) => x === 'all' || x === 'any' || x === v || x.includes(v) || v.includes(x));
 }
 
-// "2nd year" and "2" should match
+function stateMatches(list, value) {
+  const items = (list || []).map(normState).filter(Boolean);
+  if (items.length === 0) return true;
+  const v = normState(value);
+  if (!v) return true;
+
+  // "All except Rajasthan, Kerala" (sometimes split into several items)
+  const exceptItem = items.find((x) => /^(all\b.*\bexcept|except|other than|excluding)\b/.test(x));
+  if (exceptItem) {
+    const first = exceptItem.replace(/^.*?\b(except|other than|excluding)\b/, '');
+    const excluded = [first, ...items.filter((x) => x !== exceptItem)]
+      .join(',')
+      .split(/,|\/|\band\b/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return !excluded.some((x) => x === v || x.includes(v) || v.includes(x));
+  }
+
+  return items.some((x) => x === 'all' || x === 'any' || x.includes('all india') || x === v || x.includes(v) || v.includes(x));
+}
+
+// "Degree" and "Diploma" are levels, not subjects
+function courseMatches(list, value) {
+  const items = (list || []).map(norm).filter(Boolean);
+  if (items.length === 0) return true;
+  const v = norm(value);
+  if (!v) return true;
+  const isDiploma = v.includes('diploma');
+
+  return items.some((x) => {
+    if (x === 'all' || x === 'any' || x.includes('all courses')) return true;
+    if (x === v || x.includes(v) || v.includes(x)) return true;
+    if (x.includes('diploma')) return isDiploma;
+    if (x.includes('technical')) return /engineer|pharmac|architect|manage|tech/.test(v) && !isDiploma;
+    if (/degree|undergraduate|\bug\b|general|professional|graduate/.test(x)) return !isDiploma;
+    return false;
+  });
+}
+
 function yearMatches(list, value) {
   const items = (list || []).map(norm).filter(Boolean);
   if (items.length === 0) return true;
@@ -18,9 +76,14 @@ function yearMatches(list, value) {
   const digit = (s) => (String(s).match(/\d/) || [])[0];
   const vd = digit(v);
   return items.some((x) => {
-    if (x === 'all' || x === 'any') return true;
     const xd = digit(x);
-    return vd && xd ? vd === xd : x.includes(v) || v.includes(x);
+    if (vd && xd) return vd === xd;
+    if (/first/.test(x)) return vd === '1';
+    if (/second/.test(x)) return vd === '2';
+    if (/third/.test(x)) return vd === '3';
+    if (/fourth/.test(x)) return vd === '4';
+    if (/fifth/.test(x)) return vd === '5';
+    return false;
   });
 }
 
@@ -53,18 +116,17 @@ function checkEligibility(scholarship, profile) {
   const missing = [];
 
   const listRule = (label, list, value, fn) => {
-    const items = (list || []).filter(Boolean);
-    if (items.length === 0) return;
+    if (!list || list.length === 0) return;
     if (!present(value)) return missing.push(label);
     if (fn(list, value)) passed.push(`${label}: ${value}`);
-    else failed.push(`${label} must be ${items.join(' / ')}`);
+    else failed.push(`${label} must be ${list.slice(0, 4).join(' / ')}${list.length > 4 ? ' ...' : ''}`);
   };
 
-  listRule('Course', e.courses, p.course, listMatches);
-  listRule('Year', e.years, p.year, yearMatches);
-  listRule('State', e.states, p.state, listMatches);
-  listRule('Category', e.categories, p.category, listMatches);
-  listRule('Gender', e.genders, p.gender, genderMatches);
+  listRule('Course', (e.courses || []).filter(Boolean), p.course, courseMatches);
+  listRule('Year', relevantYears(e.years), p.year, yearMatches);
+  listRule('State', (e.states || []).filter(Boolean), p.state, stateMatches);
+  listRule('Category', relevantCategories(e.categories), p.category, listMatches);
+  listRule('Gender', (e.genders || []).filter(Boolean), p.gender, genderMatches);
 
   const maxIncome = Number(e.maxIncome) || 0;
   if (maxIncome > 0) {

@@ -27,6 +27,15 @@ function clean(text) {
     .slice(0, MAX_CHARS);
 }
 
+// pdf-parse prints harmless font warnings; hide just those lines
+async function quiet(fn) {
+  const log = console.log;
+  const warn = console.warn;
+  console.warn = () => {};
+  console.log = (...a) => { if (!/^Warning:/.test(String(a[0]))) log(...a); };
+  try { return await fn(); } finally { console.log = log; console.warn = warn; }
+}
+
 async function download(url) {
   let lastErr;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -49,19 +58,33 @@ async function download(url) {
   throw lastErr;
 }
 
-async function fetchPageText(url) {
+// Returns { text, links } where links = [{ url, text }] found on the page
+async function fetchPage(url) {
   const res = await download(url);
   const type = String(res.headers['content-type'] || '').toLowerCase();
 
   // PDF notices
   if (type.includes('pdf') || url.toLowerCase().split('?')[0].endsWith('.pdf')) {
-    const data = await pdfParse(Buffer.from(res.data));
-    return clean(data.text);
+    const data = await quiet(() => pdfParse(Buffer.from(res.data)));
+    return { text: clean(data.text), links: [] };
   }
 
-  // Normal web page
   const html = Buffer.from(res.data).toString('utf-8');
   const $ = cheerio.load(html);
+
+  // Collect every link BEFORE removing menus, because scheme lists often live in menus
+  const links = [];
+  $('a[href]').each((_, el) => {
+    try {
+      const abs = new URL($(el).attr('href'), url);
+      if (!/^https?:$/.test(abs.protocol)) return;
+      abs.hash = '';
+      links.push({ url: abs.href, text: $(el).text().replace(/\s+/g, ' ').trim().slice(0, 120) });
+    } catch {
+      /* ignore bad links */
+    }
+  });
+
   $('script, style, noscript, iframe, svg, nav, footer').remove();
 
   // Keep link addresses in the text so the AI can return the official "apply" link
@@ -77,7 +100,11 @@ async function fetchPageText(url) {
   $('br').replaceWith('\n');
   $('p, div, li, tr, h1, h2, h3, h4, h5, h6').append('\n');
 
-  return clean($('body').text());
+  return { text: clean($('body').text()), links };
 }
 
-module.exports = { fetchPageText };
+async function fetchPageText(url) {
+  return (await fetchPage(url)).text;
+}
+
+module.exports = { fetchPage, fetchPageText };

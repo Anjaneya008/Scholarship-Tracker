@@ -24,6 +24,7 @@ const scholarshipSchema = new mongoose.Schema(
     deadline: { type: Date, default: null },
     deadlineText: { type: String, default: '' },
     officialLink: { type: String, default: '' },
+    guidelinesUrl: { type: String, default: '' },
   },
   { timestamps: true }
 );

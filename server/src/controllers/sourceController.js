@@ -1,6 +1,6 @@
 const env = require('../config/env');
 const Source = require('../models/Source');
-const Snapshot = require('../models/Snapshot');
+const PageSnapshot = require('../models/PageSnapshot');
 const { asyncHandler, httpError, isSafeHttpUrl } = require('../utils/helpers');
 const { runCheck } = require('../jobs/checkSourcesJob');
 
@@ -27,7 +27,7 @@ exports.add = asyncHandler(async (req, res) => {
 exports.remove = asyncHandler(async (req, res) => {
   const source = await Source.findOneAndDelete({ _id: req.params.id, addedBy: req.user._id });
   if (!source) throw httpError(404, 'Source not found (you can only delete links you added)');
-  await Snapshot.deleteOne({ source: source._id });
+ await PageSnapshot.deleteMany({ source: source._id });
   res.json({ message: 'Source removed' });
 });
 

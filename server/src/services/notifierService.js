@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 const env = require('../config/env');
 
 let transporter = null;
+let emailBlockedUntil = 0; // set when Gmail rejects the login, so we stop retrying for a while
 
 function getTransporter() {
   if (!env.emailUser || !env.emailPass) return null;
@@ -67,13 +68,24 @@ async function sendScholarshipEmail(user, scholarship, kind, extra = {}) {
     return false;
   }
 
-  await mailer.sendMail({
-    from: `Scholarship Tracker <${env.emailUser}>`,
-    to: user.email,
-    subject,
-    text,
-  });
-  return true;
+  if (Date.now() < emailBlockedUntil) return false;
+
+  try {
+    await mailer.sendMail({
+      from: `Scholarship Tracker <${env.emailUser}>`,
+      to: user.email,
+      subject,
+      text,
+    });
+    return true;
+  } catch (err) {
+    if (err.code === 'EAUTH') {
+      emailBlockedUntil = Date.now() + 60 * 60 * 1000;
+      console.error('Gmail rejected the login. Emails paused for 1 hour. Check EMAIL_USER and EMAIL_PASS in .env.');
+      return false;
+    }
+    throw err;
+  }
 }
 
 module.exports = { sendScholarshipEmail };
