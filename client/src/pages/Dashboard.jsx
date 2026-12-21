@@ -73,7 +73,7 @@ export default function Dashboard() {
 
       {profileEmpty && (
         <p className="alert alert-info">
-          Your profile is empty, so everything matches you. <Link to="/profile">Fill your profile</Link> to
+          Your profile is empty, so everything matches you. <Link to="/onboarding">Set up your profile</Link> to
           get only the scholarships that fit you.
         </p>
       )}

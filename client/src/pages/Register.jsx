@@ -20,7 +20,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(name, email, password);
-      navigate('/profile'); // next step: fill in the profile
+      navigate('/onboarding');
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

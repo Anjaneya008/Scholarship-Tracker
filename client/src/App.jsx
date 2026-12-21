@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Profile from './pages/Profile.jsx';
+import Onboarding from './pages/Onboarding.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Browse from './pages/Browse.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={guard(<Profile />)} />
+          <Route path="/onboarding" element={guard(<Onboarding />)} />
           <Route path="/dashboard" element={guard(<Dashboard />)} />
           <Route path="/browse" element={guard(<Browse />)} />
           <Route path="/calendar" element={guard(<CalendarPage />)} />

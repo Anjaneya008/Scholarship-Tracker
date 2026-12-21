@@ -236,3 +236,15 @@ code { background: var(--border); padding: 0.1rem 0.35rem; border-radius: 4px; f
 .edit-grid input[type='checkbox'] { width: auto; }
 .edit-grid .wide { grid-column: 1 / -1; }
 @media (max-width: 760px) { .edit-grid { grid-template-columns: 1fr; } }
+/* ---- onboarding wizard ---- */
+.wizard { max-width: 640px; margin: 1.5rem auto; }
+.wizard-progress { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 1.2rem; }
+.wizard-bar { height: 100%; background: var(--primary); transition: width 0.25s; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1.2rem; }
+.choice { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 0.45rem 1rem; cursor: pointer; font: inherit; }
+.choice.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.wizard-field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.8rem 0; font-weight: 500; font-size: 0.9rem; }
+.wizard-field input, .wizard-field select { padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font: inherit; }
+.wizard-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 1.2rem; }
+.wizard-right { display: flex; align-items: center; gap: 1rem; }
+.big-number { font-size: 2.8rem; font-weight: 700; color: var(--primary); margin: 0.5rem 0 0; }
