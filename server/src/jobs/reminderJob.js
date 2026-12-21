@@ -13,7 +13,10 @@ async function runReminders() {
   const now = new Date();
   const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 
-  const scholarships = await Scholarship.find({ deadline: { $gte: new Date(todayUtc) } }).populate('source');
+  const scholarships = await Scholarship.find({
+    deadline: { $gte: new Date(todayUtc) },
+    reviewStatus: 'approved',
+  }).populate('source');
   const users = await User.find();
   let count = 0;
 

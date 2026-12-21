@@ -73,7 +73,10 @@ async function answerQuestion(user, message, history) {
     $or: [{ type: 'official' }, { addedBy: user._id }],
   }).select('_id');
 
-  const all = (await Scholarship.find({ source: { $in: sources.map((s) => s._id) } })).filter(isActive);
+  const all = (await Scholarship.find({
+    source: { $in: sources.map((s) => s._id) },
+    reviewStatus: 'approved',
+  })).filter(isActive);
 
   if (all.length === 0) {
     return {

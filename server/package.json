@@ -12,7 +12,8 @@
   "debug:source": "node src/debug/testSource.js",
   "debug:crawl": "node src/debug/testCrawl.js",
   "source:add": "node src/debug/addSource.js",
-  "cleanup": "node src/debug/cleanup.js"
+  "cleanup": "node src/debug/cleanup.js",
+  "review:approve-existing": "node src/debug/approveExisting.js"
 },
   "dependencies": {
     "axios": "^1.21.1",

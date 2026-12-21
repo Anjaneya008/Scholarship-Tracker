@@ -2,20 +2,18 @@ const cron = require('node-cron');
 const env = require('../config/env');
 const Source = require('../models/Source');
 const Scholarship = require('../models/Scholarship');
-const User = require('../models/User');
 const { fetchPage } = require('../services/scraperService');
 const { pickLinks } = require('../services/crawlerService');
 const { detectChange, saveSnapshot } = require('../services/changeDetector');
 const { extractScholarships } = require('../services/aiExtractor');
-const { matchesProfile, isActive } = require('../services/matcherService');
-const { notifyUser } = require('../services/notificationService');
+const { notifyMatches } = require('../services/matchNotifier');
 const { tokens, similar } = require('../services/dedupeService');
 const { normalizeKey, sleep } = require('../utils/helpers');
 
 let isRunning = false;
 
 const MAIN_PAGE_CHUNKS = 10;  // the list page is read in full
-const LINKED_PAGE_CHUNKS = 3; // linked guideline pages: the first ~18,000 characters are enough
+const LINKED_PAGE_CHUNKS = 3; // linked guideline pages: the first part is enough
 
 const toArray = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 const toNumber = (v) => {
@@ -38,25 +36,6 @@ function parseDeadline(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const d = new Date(`${value}T00:00:00Z`);
   return isNaN(d.getTime()) ? null : d;
-}
-
-// In-app notification for every matching student, plus an email if they want emails.
-// Official sources -> all students. A student's own link -> only that student.
-async function notifyMatches(source, scholarship, kind) {
-  if (!isActive(scholarship)) return;
-
-  const query = {};
-  if (source.addedBy) query._id = source.addedBy;
-  const users = await User.find(query);
-
-  for (const user of users) {
-    if (!matchesProfile(scholarship, user.profile)) continue;
-    try {
-      await notifyUser(user, scholarship, kind);
-    } catch (err) {
-      console.error(`Failed to notify ${user.email}:`, err.message);
-    }
-  }
 }
 
 function buildData(source, item, pageUrl) {
@@ -107,6 +86,7 @@ function applyUpdate(existing, data, pageUrl) {
   if (data.guidelinesUrl) existing.guidelinesUrl = data.guidelinesUrl;
 
   if (!isEmpty(data.documents)) existing.documents = data.documents;
+
   // A PDF guideline may carry last year's date, so it can only move the deadline later, never earlier
   if (data.deadline && (!isPdf(pageUrl) || !existing.deadline || data.deadline > existing.deadline)) {
     existing.deadline = data.deadline;
@@ -123,7 +103,7 @@ function applyUpdate(existing, data, pageUrl) {
   if (!isEmpty(e.other)) existing.eligibility.other = e.other;
 }
 
-// Same scheme can show up on several pages under different names.
+// The same scheme can show up on several pages under different names.
 // For official sources, look for a similar name across ALL official sources before creating a new record.
 async function findExisting(source, data) {
   const exact = await Scholarship.findOne({ source: source._id, key: data.key });
@@ -145,14 +125,19 @@ async function processScholarships(source, items, pageUrl) {
 
     if (!existing) {
       const { hasOwnLink, ...doc } = data;
-      const created = await Scholarship.create(doc);
-      await notifyMatches(source, created, 'new');
+      // Official sources wait for an admin to review them. A student's own link is only visible
+      // to that student, so it is approved right away.
+      const official = source.type === 'official';
+      const created = await Scholarship.create({ ...doc, reviewStatus: official ? 'pending' : 'approved' });
+      if (!official) await notifyMatches(source, created, 'new');
+    } else if (existing.locked) {
+      continue; // an admin checked it by hand, never overwrite it
     } else {
       const oldTime = existing.deadline ? existing.deadline.getTime() : null;
       applyUpdate(existing, data, pageUrl);
       await existing.save();
       const newTime = existing.deadline ? existing.deadline.getTime() : null;
-      if (newTime && oldTime && oldTime !== newTime) {
+      if (existing.reviewStatus === 'approved' && newTime && oldTime && oldTime !== newTime) {
         await notifyMatches(source, existing, 'deadline_changed');
       }
     }

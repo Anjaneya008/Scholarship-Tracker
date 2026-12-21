@@ -12,6 +12,7 @@ import CalendarPage from './pages/CalendarPage.jsx';
 import ScholarshipDetail from './pages/ScholarshipDetail.jsx';
 import Applications from './pages/Applications.jsx';
 import Sources from './pages/Sources.jsx';
+import AdminReview from './pages/AdminReview.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
 const guard = (el) => <ProtectedRoute>{el}</ProtectedRoute>;
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/scholarships/:id" element={guard(<ScholarshipDetail />)} />
           <Route path="/applications" element={guard(<Applications />)} />
           <Route path="/sources" element={guard(<Sources />)} />
+          <Route path="/admin" element={guard(<AdminReview />)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

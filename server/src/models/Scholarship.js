@@ -25,6 +25,12 @@ const scholarshipSchema = new mongoose.Schema(
     deadlineText: { type: String, default: '' },
     officialLink: { type: String, default: '' },
     guidelinesUrl: { type: String, default: '' },
+
+    // Review workflow: the crawler creates "pending", students only see "approved"
+    reviewStatus: { type: String, enum: ['pending', 'approved', 'hidden'], default: 'pending', index: true },
+    locked: { type: Boolean, default: false }, // an admin edited it by hand, the crawler must not overwrite it
+    reviewedAt: { type: Date, default: null },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   { timestamps: true }
 );

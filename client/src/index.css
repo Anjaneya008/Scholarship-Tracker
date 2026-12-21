@@ -221,3 +221,18 @@ code { background: var(--border); padding: 0.1rem 0.35rem; border-radius: 4px; f
   .cal-cell { min-height: 56px; }
   .cal-event { font-size: 0.6rem; padding: 0 3px; }
 }
+/* ---- admin review ---- */
+.admin-row { padding: 1rem; }
+.admin-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.admin-name { flex: 1; min-width: 200px; }
+.admin-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.7rem; }
+.admin-toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+.chip-warn { background: var(--err-bg); color: var(--err-text); }
+.merge-box { margin-top: 0.9rem; padding: 0.9rem; border: 1px dashed var(--border); border-radius: 10px; }
+.edit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
+.edit-grid label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; font-weight: 500; }
+.edit-grid label.inline-check { flex-direction: row; align-items: center; font-weight: 400; }
+.edit-grid input, .edit-grid textarea { padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font: inherit; }
+.edit-grid input[type='checkbox'] { width: auto; }
+.edit-grid .wide { grid-column: 1 / -1; }
+@media (max-width: 760px) { .edit-grid { grid-template-columns: 1fr; } }

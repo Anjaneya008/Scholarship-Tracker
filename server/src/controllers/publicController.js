@@ -6,7 +6,10 @@ const { asyncHandler } = require('../utils/helpers');
 // Shown on the home page to visitors who are not logged in
 exports.overview = asyncHandler(async (req, res) => {
   const sources = await Source.find({ type: 'official' }).select('_id');
-  const all = await Scholarship.find({ source: { $in: sources.map((s) => s._id) } });
+  const all = await Scholarship.find({
+    source: { $in: sources.map((s) => s._id) },
+    reviewStatus: 'approved',
+  });
   const open = all.filter(isActive);
 
   const now = new Date();

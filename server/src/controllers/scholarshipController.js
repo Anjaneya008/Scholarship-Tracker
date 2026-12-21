@@ -27,12 +27,13 @@ function decorate(doc, profile, app) {
   return o;
 }
 
+// Students only ever see scholarships an admin has approved
 // ?matched=true -> only matching ones, ?includeExpired=true -> also closed ones
 exports.list = asyncHandler(async (req, res) => {
   const ids = await visibleSourceIds(req.user);
 
   const [items, apps] = await Promise.all([
-    Scholarship.find({ source: { $in: ids } }).populate('source', 'name url'),
+    Scholarship.find({ source: { $in: ids }, reviewStatus: 'approved' }).populate('source', 'name url'),
     Application.find({ user: req.user._id }),
   ]);
 
@@ -60,12 +61,15 @@ exports.getOne = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(id)) throw httpError(400, 'Invalid scholarship id');
 
   const ids = await visibleSourceIds(req.user);
-  const item = await Scholarship.findOne({ _id: id, source: { $in: ids } }).populate('source', 'name url');
+  const item = await Scholarship.findOne({ _id: id, source: { $in: ids }, reviewStatus: 'approved' }).populate(
+    'source',
+    'name url'
+  );
   if (!item) throw httpError(404, 'Scholarship not found');
 
   const [app, others] = await Promise.all([
     Application.findOne({ user: req.user._id, scholarship: item._id }),
-    Scholarship.find({ source: { $in: ids }, _id: { $ne: item._id } }),
+    Scholarship.find({ source: { $in: ids }, reviewStatus: 'approved', _id: { $ne: item._id } }),
   ]);
 
   const e = item.eligibility || {};

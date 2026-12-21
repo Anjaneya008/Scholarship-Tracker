@@ -31,6 +31,7 @@ export default function Navbar() {
               <NavLink to="/applications">My applications</NavLink>
               <NavLink to="/sources">Sources</NavLink>
               <NavLink to="/profile">Profile</NavLink>
+              {user.isAdmin && <NavLink to="/admin">Admin</NavLink>}
               <NotificationBell />
               <button className="btn btn-outline btn-sm" onClick={handleLogout}>Logout</button>
             </>
