@@ -20,6 +20,9 @@ api.interceptors.response.use(
         window.location.href = '/login';
       }
     }
+    if (err.response?.status === 403 && err.response?.data?.code === 'ONBOARDING_REQUIRED') {
+      if (window.location.pathname !== '/onboarding') window.location.href = '/onboarding';
+    }
     return Promise.reject(err);
   }
 );

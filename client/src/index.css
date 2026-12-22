@@ -248,3 +248,14 @@ code { background: var(--border); padding: 0.1rem 0.35rem; border-radius: 4px; f
 .wizard-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 1.2rem; }
 .wizard-right { display: flex; align-items: center; gap: 1rem; }
 .big-number { font-size: 2.8rem; font-weight: 700; color: var(--primary); margin: 0.5rem 0 0; }
+/* ---- documents ---- */
+.doc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.doc-card { margin: 0 0 1rem; }
+.doc-grid .doc-card { margin: 0; }
+.doc-card.have { border-color: var(--green); }
+.doc-title { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; cursor: pointer; }
+.doc-expiry { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.6rem 0 0.5rem; }
+.doc-expiry input[type='date'], .doc-add input { padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font: inherit; }
+.doc-add { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.doc-add input[type='text'] { flex: 1; min-width: 200px; }
+@media (max-width: 760px) { .doc-grid { grid-template-columns: 1fr; } }

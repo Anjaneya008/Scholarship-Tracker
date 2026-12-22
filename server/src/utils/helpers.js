@@ -39,6 +39,7 @@ const publicUser = (u) => ({
   profile: u.profile,
   emailAlerts: u.emailAlerts,
   isAdmin: env.adminEmails.includes(u.email),
+  onboarded: !!u.onboarded,
 });
 
 module.exports = { asyncHandler, httpError, normalizeKey, sleep, isSafeHttpUrl, publicUser };

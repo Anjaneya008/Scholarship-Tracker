@@ -21,18 +21,27 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <Link to="/" className="brand">🎓 Scholarship Tracker</Link>
+        {user && !user.onboarded ? (
+          <span className="brand">🎓 Scholarship Tracker</span>
+        ) : (
+          <Link to="/" className="brand">🎓 Scholarship Tracker</Link>
+        )}
         <nav className="nav-links">
           {user ? (
             <>
-              <NavLink to="/dashboard">Dashboard</NavLink>
-              <NavLink to="/browse">Browse</NavLink>
-              <NavLink to="/calendar">Calendar</NavLink>
-              <NavLink to="/applications">My applications</NavLink>
-              <NavLink to="/sources">Sources</NavLink>
-              <NavLink to="/profile">Profile</NavLink>
-              {user.isAdmin && <NavLink to="/admin">Admin</NavLink>}
-              <NotificationBell />
+              {user.onboarded && (
+                <>
+                  <NavLink to="/dashboard">Dashboard</NavLink>
+                  <NavLink to="/browse">Browse</NavLink>
+                  <NavLink to="/calendar">Calendar</NavLink>
+                  <NavLink to="/applications">My applications</NavLink>
+                  <NavLink to="/documents">Documents</NavLink>
+                  <NavLink to="/sources">Sources</NavLink>
+                  <NavLink to="/profile">Profile</NavLink>
+                  {user.isAdmin && <NavLink to="/admin">Admin</NavLink>}
+                  <NotificationBell />
+                </>
+              )}
               <button className="btn btn-outline btn-sm" onClick={handleLogout}>Logout</button>
             </>
           ) : (

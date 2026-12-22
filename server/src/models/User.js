@@ -18,6 +18,7 @@ const userSchema = new mongoose.Schema(
       minority: { type: String, default: '' },   // yes | no | ''
     },
     emailAlerts: { type: Boolean, default: true },
+    onboarded: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
